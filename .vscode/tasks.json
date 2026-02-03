@@ -1,28 +1,55 @@
 {
+    "version": "2.0.0",
     "tasks": [
         {
-            "type": "cppbuild",
+            "label": "Kill main.exe",
+            "type": "shell",
+            "command": "powershell",
+            "args": [
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+                "${workspaceFolder}\\scripts\\kill_main.ps1"
+            ],
+            "presentation": { "reveal": "silent", "panel": "dedicated" },
+            "problemMatcher": []
+        },
+
+        {
+            "label": "Bundle runtimes",
+            "type": "shell",
+            "command": "powershell",
+            "args": ["-NoProfile","-ExecutionPolicy","Bypass","-File","${workspaceFolder}\\scripts\\bundle_runtimes.ps1"],
+            "presentation": { "reveal": "silent", "panel": "dedicated" },
+            "problemMatcher": []
+        },
+
+        {
             "label": "C/C++: g++.exe сборка активного файла",
-            "command": "C:\\MinGW\\bin\\g++.exe",
+            "type": "shell",
+            "command": "C:\\msys64\\msys64\\mingw64\\bin\\g++.exe",
             "args": [
                 "-fdiagnostics-color=always",
                 "-g",
+                "-std=c++17",
+                "-pthread",
                 "${file}",
                 "-o",
                 "${fileDirname}\\${fileBasenameNoExtension}.exe"
             ],
             "options": {
-                "cwd": "C:\\MinGW\\bin"
+                "cwd": "${fileDirname}",
+                "env": {
+                    "PATH": "C:\\msys64\\msys64\\mingw64\\bin;${env:PATH}"
+                }
             },
-            "problemMatcher": [
-                "$gcc"
-            ],
+            "problemMatcher": ["$gcc"],
             "group": {
                 "kind": "build",
                 "isDefault": true
             },
-            "detail": "Задача создана отладчиком."
+            "dependsOn": ["Kill main.exe", "Bundle runtimes"]
         }
-    ],
-    "version": "2.0.0"
+    ]
 }
